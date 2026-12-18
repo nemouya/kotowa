@@ -304,6 +304,9 @@
 @media (prefers-reduced-motion: reduce) {
   #kotowa .sakura-field { display: none; }
 }
+
+/* SNSの投稿ボタンは既存の墨色のデザインに統一 */
+#kotowa .x-share { text-decoration:none; display:grid; place-items:center; line-height:1.6; font-size:clamp(13px,3.6vw,16px); }
 </style>
 </head>
 <body>
@@ -383,7 +386,7 @@ function finish(){const result=getRanking(answers,tieMap);ranking=result.pool.sl
 }
 function showSecret(){page(`<div class="resultintro"><p class="eyebrow">SECRET WORD</p><h1>隠し座右の銘を発見！</h1></div><div class="motto"><p class="mottoname">${secret[0]}</p><p class="reading">${secret[1]}</p><p class="meaning">${secret[2]}</p></div><div class="explanation"><p>${secret[3]}</p><p class="notice">回答の速さなどに反応する、ちょっとしたおまけです。</p></div><div class="actions"><button class="primary" id="k-normal">通常の診断結果を見る</button><button class="secondary" id="k-retry">もう一度診断する</button></div>`,'result');$('k-normal').onclick=()=>showResult();$('k-retry').onclick=start}
 function reason(m){const p=getProfile(answers);const ranked=profileText.map((t,j)=>({t,j,s:p[j]*m.values[j]})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s);const top=ranked.slice(0,2).map(x=>x.t);let out=top.length?`回答からは、${top.join('や')}を大切にする気持ちがうかがえました。`:'回答全体と、あなたが求める言葉の役割をもとに選びました。';const r=answers[10].tag;if(m.roles[r]>=7) out+=` この言葉は、${roleText[r]}にもつながるかもしれません。`;else out+= ' この言葉を、これからの自分を考えるきっかけにしてみてください。';return out}
-function showResult(){const m=selected;const main=ranking[0].id===m.id;const rest=ranking.filter(x=>x.id!==m.id);page(`<div class="resultintro"><p class="eyebrow">YOUR PERSONAL MOTTO</p><h1>${main?'あなたに贈る座右の銘':'あなたが気になった言葉'}</h1></div><article class="motto"><div class="category">${D.categories[m.category]}</div><h2 class="mottoname">${m.title}</h2><p class="reading">${m.reading}</p><p class="meaning">${m.meaning}</p></article><section class="explanation"><h3 class="label">あなたにこの言葉を贈る理由</h3><p>${reason(m)}</p></section><section class="explanation"><h3 class="label">日常に取り入れるなら</h3><p>${m.action}</p></section><details><summary>回答から見た価値観の傾向</summary><canvas id="k-radar" width="680" height="540" aria-label="価値観と座右の銘の比較グラフ" role="img"></canvas><p class="hint">あなたの回答：緑 ／ 言葉の特徴：金（形の比較）</p><div class="axislist">${getProfile(answers).map((v,j)=>`<span>${labels[j]}：${v}点</span>`).join('')}</div><p class="notice">第1〜6問のみの参考値です。性格を断定するものではありません。</p></details><section class="secondarylist"><h2>こんな言葉も、あなたに。</h2>${rest.map(x=>`<button class="alt" data-motto="${x.id}"><h3>${x.title}</h3><p>${x.meaning}</p><span class="linkhint">詳しく見る ›</span></button>`).join('')}</section><p class="hint">あなたの心に響いた言葉を、大切に。</p><div class="actions"><button class="primary" id="k-share">この言葉を共有・コピー</button><button class="secondary" id="k-retry">もう一度診断する</button><button class="secondary" id="k-top">トップへ戻る</button></div><p class="hint" id="k-message" role="status"></p>`,'result');
+function showResult(){const m=selected;const main=ranking[0].id===m.id;const rest=ranking.filter(x=>x.id!==m.id);page(`<div class="resultintro"><p class="eyebrow">YOUR PERSONAL MOTTO</p><h1>${main?'あなたに贈る座右の銘':'あなたが気になった言葉'}</h1></div><article class="motto"><div class="category">${D.categories[m.category]}</div><h2 class="mottoname">${m.title}</h2><p class="reading">${m.reading}</p><p class="meaning">${m.meaning}</p></article><section class="explanation"><h3 class="label">あなたにこの言葉を贈る理由</h3><p>${reason(m)}</p></section><section class="explanation"><h3 class="label">日常に取り入れるなら</h3><p>${m.action}</p></section><details><summary>回答から見た価値観の傾向</summary><canvas id="k-radar" width="680" height="540" aria-label="価値観と座右の銘の比較グラフ" role="img"></canvas><p class="hint">あなたの回答：緑 ／ 言葉の特徴：金（形の比較）</p><div class="axislist">${getProfile(answers).map((v,j)=>`<span>${labels[j]}：${v}点</span>`).join('')}</div><p class="notice">第1〜6問のみの参考値です。性格を断定するものではありません。</p></details><section class="secondarylist"><h2>こんな言葉も、あなたに。</h2>${rest.map(x=>`<button class="alt" data-motto="${x.id}"><h3>${x.title}</h3><p>${x.meaning}</p><span class="linkhint">詳しく見る ›</span></button>`).join('')}</section><p class="hint">あなたの心に響いた言葉を、大切に。</p><div class="actions"><a class="primary x-share" id="k-x-share" href="${xShareUrl(m).replace(/&/g,'&amp;')}" target="_blank" rel="noopener noreferrer">X（Twitter）で診断結果をシェア</a><button class="secondary" id="k-share">ほかのアプリで共有・コピー</button><button class="secondary" id="k-retry">もう一度診断する</button><button class="secondary" id="k-top">トップへ戻る</button></div><p class="hint" id="k-message" role="status"></p>`,'result');
  stage.querySelectorAll('[data-motto]').forEach(b=>b.onclick=()=>{selected=ranking.find(x=>x.id===Number(b.dataset.motto));showResult()});
  $('k-retry').onclick=start;$('k-top').onclick=home;$('k-share').onclick=share;drawRadar(m);
 }
@@ -395,7 +398,29 @@ function drawRadar(m){const c=$('k-radar'),ctx=c.getContext('2d');const p=getPro
  labels.forEach((l,i)=>{const [x,y]=pos(i,1.28);ctx.fillText(l,x,y)});
  poly(m.values.map(v=>v/Math.max(...m.values)),'#9a7740','#9a774026');poly(p.map(v=>v/Math.max(...p)),'#39483e','#39483e25');
 }
-async function share(){const m=selected;const text=`KOTOWA｜私の座右の銘\n${m.title}（${m.reading}）\n${m.meaning}`;try{if(navigator.share){await navigator.share({title:'KOTOWA',text});$('k-message').textContent=''}else if(navigator.clipboard){await navigator.clipboard.writeText(text);$('k-message').textContent='結果をコピーしました。'}else{window.prompt('結果をコピーしてください',text)}}catch(e){if(e.name!=='AbortError')window.prompt('結果をコピーしてください',text)}}
+// 共有：表示中の座右の銘と公開URLをセットにして、利用者が投稿内容を確認できるようにする。
+const SHARE_URL = 'https://nemouya.github.io/kotowa/';
+function resultShareText(m) {
+  return `私の座右の銘は「${m.title}」でした！🌸\n${m.meaning}\n\nあなたに合う座右の銘は？\n#KOTOWA #座右の銘診断`;
+}
+function xShareUrl(m) {
+  return 'https://x.com/intent/tweet?text=' + encodeURIComponent(resultShareText(m)) + '&url=' + encodeURIComponent(SHARE_URL);
+}
+async function share() {
+  const text = resultShareText(selected) + '\n' + SHARE_URL;
+  try {
+    if (navigator.share) {
+      await navigator.share({text});
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      $('k-message').textContent = '診断結果とサイトURLをコピーしました。';
+    } else {
+      window.prompt('診断結果とサイトURLをコピーしてください', text);
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') window.prompt('診断結果とサイトURLをコピーしてください', text);
+  }
+}
 homeButton.onclick=()=>{if(active&&!window.confirm('診断を中断してトップに戻りますか？'))return;home()};
 home();
 // 開発者テスト用。本番の画面には採点値を表示しない。
